@@ -1,0 +1,14 @@
+/* Real PubMed results (search + get_article_metadata, 17 Nov 2026) for the example's cited sources, reduced to what the page keeps. */
+const A = {
+  '28202713': { pmid: '28202713', doi: '10.1136/bmj.i6583', title: 'Vitamin D supplementation to prevent acute respiratory tract infections: systematic review and meta-analysis of individual participant data.', journal: 'BMJ', year: 2017, authors: ['Martineau', 'Jolliffe', 'Hooper', 'Greenberg', 'Aloia', 'Bergman', 'Camargo'], types: ['Journal Article', 'Meta-Analysis', 'Systematic Review'] },
+  '33798465': { pmid: '33798465', doi: '10.1016/S2213-8587(21)00051-6', title: 'Vitamin D supplementation to prevent acute respiratory infections: a systematic review and meta-analysis of aggregate data from randomised controlled trials.', journal: 'Lancet Diabetes Endocrinol', year: 2021, authors: ['Jolliffe', 'Camargo', 'Sluyter', 'Bergman', 'Pham', 'Martineau'], types: ['Journal Article', 'Meta-Analysis', "Research Support, Non-U.S. Gov't", 'Systematic Review'] },
+  '36145196': { pmid: '36145196', doi: '10.3390/nu14183821', title: 'Vitamin D Supplementation Does Not Influence SARS-CoV-2 Vaccine Efficacy or Immunogenicity: Sub-Studies Nested within the CORONAVIT Randomised Controlled Trial.', journal: 'Nutrients', year: 2022, authors: ['Jolliffe', 'Vivaldi', 'Chambers', 'Martineau'], types: ['Journal Article', 'Randomized Controlled Trial'] },
+  '36215226': { pmid: '36215226', doi: '10.1136/bmj-2022-071230', title: 'Effect of a test-and-treat approach to vitamin D supplementation on risk of all cause acute respiratory tract infection and covid-19: phase 3 randomised controlled trial (CORONAVIT).', journal: 'BMJ', year: 2022, authors: ['Jolliffe', 'Holt', 'Greenig', 'Talaei', 'Martineau'], types: ['Clinical Trial, Phase III', 'Journal Article', 'Randomized Controlled Trial'] },
+  '23840373': { pmid: '23840373', doi: '10.1371/journal.pone.0065835', title: 'Vitamin D and Respiratory Tract Infections: A Systematic Review and Meta-Analysis of Randomized Controlled Trials.', journal: 'PLoS One', year: 2013, authors: ['Bergman', 'Lindh', 'Björkhem-Bergman', 'Lindh'], types: ['Journal Article', 'Meta-Analysis', 'Systematic Review'] },
+  '33444565': { pmid: '33444565', doi: '10.1016/S2213-8587(20)30380-6', title: 'The effect of vitamin D supplementation on acute respiratory tract infection in older Australian adults: an analysis of data from the D-Health Trial.', journal: 'Lancet Diabetes Endocrinol', year: 2021, authors: ['Pham', 'Waterhouse', 'Baxter', 'Neale'], types: ['Journal Article', "Research Support, Non-U.S. Gov't"] }
+};
+/* Which PMIDs each source's search returned (author + year + title words). */
+const CANDIDATES = {
+  martineau: ['28202713'], jolliffe21: ['33798465'], coronavit: ['36145196', '36215226'], bergman: ['23840373'], dhealth: ['33444565']
+};
+module.exports = { A, CANDIDATES };

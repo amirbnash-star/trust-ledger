@@ -1,0 +1,79 @@
+// Source of truth for the database schema. `npm run db:schema` writes prisma/schema.prisma from this file,
+// with the provider taken from DATABASE_URL (file: -> sqlite, postgres:// -> postgresql). Edit this file, not the copy.
+
+generator client {
+  provider = "prisma-client"
+  output   = "../src/generated/prisma"
+}
+
+datasource db {
+  provider = "__PROVIDER__"
+}
+
+/// One question or document analysis. `data` holds runs, consensus, checks and the document extract
+/// (never the document text). An admin delete clears data and seal and sets deletedAt; blocks stay.
+model Analysis {
+  id        String    @id
+  kind      String // question | document
+  title     String // the question, or "Document: <file name>"
+  normQ     String // normalised question, for drift lookups
+  runsN     Int
+  example   Boolean   @default(false)
+  createdAt DateTime  @default(now())
+  data      Json?
+  seal      Json?
+  summary   Json? // headline numbers for listings: tier counts, agreement, claim count
+  model     String?
+  tokensIn  Int       @default(0)
+  tokensOut Int       @default(0)
+  costUsd   Float     @default(0)
+  deletedAt DateTime?
+  blocks    Block[]
+
+  @@index([normQ, createdAt])
+  @@index([createdAt])
+}
+
+/// A ledger block. `i`, `prev` and `hash` are unique, so two concurrent appends can't fork the chain.
+/// Payloads aren't copied here: verification recomputes them from the Analysis rows that the pages display,
+/// so editing what people see breaks the chain. `redacted` marks blocks whose analysis an admin deleted.
+model Block {
+  i           Int       @id
+  t           String
+  kind        String
+  analysisId  String?
+  analysis    Analysis? @relation(fields: [analysisId], references: [id])
+  ref         String
+  prev        String    @unique
+  payloadHash String
+  hash        String    @unique
+  redacted    Boolean   @default(false)
+
+  @@index([analysisId])
+}
+
+/// A background analysis job. Rate limits and the daily cap are counted from this table.
+model Job {
+  id         String    @id
+  kind       String // question | document
+  status     String // queued | running | done | failed
+  step       String?
+  progress   Json?
+  error      String?
+  input      Json? // question and run count; never document text
+  analysisId String?
+  ipHash     String
+  createdAt  DateTime  @default(now())
+  updatedAt  DateTime  @updatedAt
+  finishedAt DateTime?
+
+  @@index([ipHash, createdAt])
+  @@index([createdAt])
+}
+
+/// PubMed lookups (search results and article records), kept for 7 days.
+model PubmedCache {
+  key       String   @id
+  value     String
+  fetchedAt DateTime @default(now())
+}
