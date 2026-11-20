@@ -1,63 +1,55 @@
+import Link from 'next/link';
+import { AskPanel } from '@/components/ask-panel';
+import { recentAnalyses } from '@/server/analyses';
 import { db } from '@/server/db/client';
 import { verifyLedger } from '@/server/ledger/state';
+import { fmtDate, pct, short } from '@/lib/format';
 
 export const dynamic = 'force-dynamic';
 
-const short = (h?: string) => (h ? h.slice(0, 10) + '…' + h.slice(-4) : '');
-
-interface Summary { claims: number; agreement: number; counts: Record<string, number> }
-
 export default async function Home() {
-  const [v, recent] = await Promise.all([
-    verifyLedger(db),
-    db.analysis.findMany({ where: { deletedAt: null }, orderBy: { createdAt: 'desc' }, take: 10 }),
-  ]);
+  const [v, recent] = await Promise.all([verifyLedger(db), recentAnalyses()]);
   const head = v.blocks.at(-1);
   return (
     <>
       <header className="mast">
-        <p className="kicker">Trust Ledger</p>
+        <p className="kicker">Trust bands for AI research</p>
         <h1>
-          How much can you <em>trust</em> it?
+          Trust <em>Ledger</em>
         </h1>
         <p className="dek">
-          Ask a question several times, or check a document, and see how much each claim deserves to be trusted, with its sources checked on
-          PubMed and every step sealed in a tamper-evident hash chain.
+          Ask a question. Claude answers it several times, each run starting fresh. The claims are matched up across runs, every cited
+          paper is looked up on PubMed, and each claim gets a trust band from how often the runs agree and what they cite. Every step is
+          sealed into a hash chain.
         </p>
         <p className="chainline">
-          <span>
-            Chain <b>{v.blocks.length}</b> blocks
-          </span>
-          <span>
-            head <b>{short(head?.hash)}</b>
-          </span>
+          <span>Chain <b>{v.blocks.length}</b> blocks</span>
+          <span>head <b>{short(head?.hash)}</b></span>
           <span className={v.ok ? 'ok' : 'bad'}>{v.ok ? '✓ verifies' : '✗ does not verify'}</span>
         </p>
       </header>
 
-      <section className="history">
-        <h2>Analyses</h2>
+      <AskPanel />
+
+      <section className="history" aria-labelledby="recent-h">
+        <h2 id="recent-h">Recent analyses</h2>
         <ol className="hist">
-          {recent.map((a) => {
-            const s = a.summary as Summary | null;
-            return (
-              <li key={a.id}>
-                <div className="rounded-lg border border-rule px-3 py-2">
-                  <span className="hq">
-                    {a.example && <span className="badge">Example</span>} {a.title}
-                  </span>
-                  <span className="hm block">
-                    {a.runsN} runs · {s?.claims ?? 0} claims · agreement {Math.round((s?.agreement ?? 0) * 100)}% ·{' '}
-                    {a.createdAt.toISOString().slice(0, 10)}
-                  </span>
-                </div>
-              </li>
-            );
-          })}
+          {recent.map((a) => (
+            <li key={a.id}>
+              <Link href={'/a/' + a.id} className="histlink">
+                <span className="hq">
+                  {a.example && <span className="badge">Example</span>} {a.title}
+                </span>
+                <span className="hm">
+                  {a.runsN} runs · {a.summary?.claims ?? 0} claims · agreement {pct(a.summary?.agreement ?? 0)}% · {fmtDate(a.createdAt)}
+                </span>
+              </Link>
+            </li>
+          ))}
         </ol>
       </section>
 
-      <footer className="eyebrow">Source checks use PubMed (US National Library of Medicine).</footer>
+      <footer className="eyebrow">Source checks use PubMed (US National Library of Medicine), with a DOI link for every paper found.</footer>
     </>
   );
 }

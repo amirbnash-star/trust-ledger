@@ -23,3 +23,21 @@
 
 a { color: var(--accent); }
 a:focus-visible, input:focus-visible, select:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+
+/* Claims and runs expand with <details>/<summary> (keyboard and no-JS friendly). */
+summary { list-style: none; }
+summary::-webkit-details-marker { display: none; }
+summary:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; border-radius: 4px; }
+details[open] > summary .ctext > span:first-child { color: var(--accent); }
+
+/* Heading levels shifted for document outline: pages use h1 for the question, h2 for sections, h3 inside. */
+.result h1.q { font-size: clamp(26px, 5.4vw, 36px); letter-spacing: -0.01em; }
+.sec > h2 { font-size: 22px; }
+.sec h3 { font-size: 17px; }
+.mast .h1 { font-size: clamp(40px, 9vw, 60px); font-weight: 500; letter-spacing: -0.02em; }
+
+.histlink { display: grid; gap: 2px; text-decoration: none; color: inherit; border: 1px solid var(--rule); border-radius: 8px; padding: 9px 12px; background: transparent; }
+.histlink:hover { border-color: var(--accent); }
+.histlink:hover .hq { color: var(--accent); }
+.codein { flex: 1 1 180px; font: inherit; color: var(--ink); background: var(--paper); border: 1px solid var(--rule); border-radius: 8px; padding: 9px 12px; }
+.ask h2.lab { font-family: var(--body); font-size: 14px; font-weight: 700; }

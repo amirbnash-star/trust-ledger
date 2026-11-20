@@ -62,7 +62,9 @@ export type SourceCheck =
       type: SourceType;
     }
   | { status: 'not_found'; candidates: number }
-  | { status: 'not_checked'; reason?: string };
+  | { status: 'not_checked'; reason?: string }
+  /** PubMed couldn't be searched for this source; scored like an unchecked source (×0.5). */
+  | { status: 'error'; reason?: string };
 
 export interface CheckRecord {
   method: string;

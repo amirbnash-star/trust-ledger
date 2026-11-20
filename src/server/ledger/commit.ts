@@ -14,12 +14,22 @@ export interface CommitMeta {
   tokensIn?: number;
   tokensOut?: number;
   costUsd?: number;
+  /** Plain-language caveats shown on the results page (e.g. "2 of 5 runs failed"). */
+  notes?: string[];
 }
 
 /** Headline numbers kept beside the analysis so listings don't need to rescore it. */
-export function summarise(an: Analysis) {
+export function summarise(an: Analysis, notes: string[] = []) {
   const sc = an.kind === 'document' ? scoreDocument(an) : scoreAnalysis(an);
-  return { claims: sc.claims.length, counts: sc.counts, agreement: r3(sc.agreement), runs: sc.N };
+  return { claims: sc.claims.length, counts: sc.counts, agreement: r3(sc.agreement), runs: sc.N, notes };
+}
+
+export interface AnalysisSummary {
+  claims: number;
+  counts: Record<string, number>;
+  agreement: number;
+  runs: number;
+  notes: string[];
 }
 
 /** Everything about an analysis except id, kind, title, timestamps and the seal. */
@@ -44,7 +54,7 @@ export async function commitToLedger(db: PrismaClient, an: Analysis, meta: Commi
           createdAt: new Date(an.createdAt),
           data: JSON.parse(JSON.stringify(dataOf(an))),
           seal: JSON.parse(JSON.stringify(an.seal)),
-          summary: summarise(an),
+          summary: summarise(an, meta.notes),
           model: meta.model ?? null,
           tokensIn: meta.tokensIn ?? 0,
           tokensOut: meta.tokensOut ?? 0,
