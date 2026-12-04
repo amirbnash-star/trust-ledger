@@ -23,3 +23,7 @@ src/generated/
 
 .DS_Store
 *.log
+
+# local tool-call logs
+receipts/
+review-receipts/
